@@ -55,6 +55,7 @@ INSTALLED_APPS = (
 MIDDLEWARE = (
     # 'unicef_security.middleware.HealthCheckMiddleware',
     "django.middleware.security.SecurityMiddleware",
+    "django.middleware.csp.ContentSecurityPolicyMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -64,6 +65,36 @@ MIDDLEWARE = (
     "corsheaders.middleware.CorsMiddleware",
     "unicef_security.middleware.UNICEFSocialAuthExceptionMiddleware",
 )
+
+# HTTP security headers (pentest hardening).
+# X-XSS-Protection is deliberately NOT set: the header is obsolete and can
+# weaken XSS defenses (Django's SecurityMiddleware does not emit it).
+SECURE_HSTS_SECONDS = env("SECURE_HSTS_SECONDS", default=31536000)
+SECURE_HSTS_INCLUDE_SUBDOMAINS = env.bool("SECURE_HSTS_INCLUDE_SUBDOMAINS", default=True)
+SECURE_HSTS_PRELOAD = env.bool("SECURE_HSTS_PRELOAD", default=True)
+SECURE_CONTENT_TYPE_NOSNIFF = env.bool("SECURE_CONTENT_TYPE_NOSNIFF", default=True)
+SECURE_REFERRER_POLICY = env("SECURE_REFERRER_POLICY", default="strict-origin-when-cross-origin")
+SECURE_PROXY_SSL_HEADER = env.tuple("SECURE_PROXY_SSL_HEADER", default=("HTTP_X_FORWARDED_PROTO", "https"))
+# Enabled via env in production; HSTS only makes sense behind HTTPS.
+SECURE_SSL_REDIRECT = env.bool("SECURE_SSL_REDIRECT", default=False)
+X_FRAME_OPTIONS = "DENY"
+
+# Native Django 6 Content-Security-Policy (django.middleware.csp).
+# https://unisitetracker.unicef.io is the Matomo tracker (MATOMO_SITE_TRACKER).
+# The 'unsafe-inline'/'unsafe-eval' allowances are kept because bundled admin and
+# app assets rely on them; enable SECURE_CSP_REPORT_ONLY before tightening further.
+SECURE_CSP = {
+    "default-src": ["'self'", "https://unisitetracker.unicef.io"],
+    "script-src": ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://unisitetracker.unicef.io"],
+    "style-src": ["'self'", "'unsafe-inline'"],
+    "img-src": ["'self'", "data:", "blob:"],
+    "font-src": ["'self'", "data:"],
+    "connect-src": ["'self'", "https://unisitetracker.unicef.io"],
+    "object-src": ["'none'"],
+    "base-uri": ["'self'"],
+    "frame-ancestors": ["'self'"],
+    "frame-src": ["'self'"],
+}
 
 AUTHENTICATION_BACKENDS = (
     "unicef_security.backends.UNICEFAzureADTenantOAuth2Ext",
