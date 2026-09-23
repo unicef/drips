@@ -80,7 +80,7 @@ SECURE_SSL_REDIRECT = env.bool("SECURE_SSL_REDIRECT", default=False)
 X_FRAME_OPTIONS = "DENY"
 
 SESSION_COOKIE_AGE = env("SESSION_COOKIE_AGE", default=86400)
-SESSION_EXPIRE_AT_BROWSER_CLOSE = env.bool("SESSION_EXPIRE_AT_BROWSER_CLOSE", default=True)
+SESSION_EXPIRE_AT_BROWSER_CLOSE = env.bool("SESSION_EXPIRE_AT_BROWSER_CLOSE", default=False)
 
 # Native Django 6 Content-Security-Policy (django.middleware.csp).
 # https://unisitetracker.unicef.io is the Matomo tracker (MATOMO_SITE_TRACKER).
