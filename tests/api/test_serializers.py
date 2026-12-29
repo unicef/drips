@@ -119,6 +119,27 @@ class TestUserSerializer:
         result = serializer.validate_email("test@example.com")
         assert result == "test@example.com"
 
+    def test_privileged_fields_are_read_only(self):
+        serializer = UserSerializer()
+        assert serializer.fields["is_superuser"].read_only is True
+        assert serializer.fields["is_staff"].read_only is True
+
+    @pytest.mark.django_db
+    def test_create_cannot_set_superuser_or_staff(self):
+        serializer = UserSerializer(
+            data={
+                "username": "newuser",
+                "first_name": "New",
+                "last_name": "User",
+                "email": "new@example.com",
+                "is_superuser": True,
+                "is_staff": True,
+            }
+        )
+        assert serializer.is_valid(), serializer.errors
+        assert "is_superuser" not in serializer.validated_data
+        assert "is_staff" not in serializer.validated_data
+
 
 @pytest.mark.django_db
 class TestModelStr:

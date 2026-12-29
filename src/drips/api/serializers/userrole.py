@@ -10,7 +10,8 @@ class UserSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = get_user_model()
-        fields = ("id", "username", "first_name", "last_name", "email", "is_superuser")
+        fields = ("id", "username", "first_name", "last_name", "email", "is_superuser", "is_staff")
+        read_only_fields = ("is_superuser", "is_staff")
 
     def validate_email(self, value):
         if value != value.lower():

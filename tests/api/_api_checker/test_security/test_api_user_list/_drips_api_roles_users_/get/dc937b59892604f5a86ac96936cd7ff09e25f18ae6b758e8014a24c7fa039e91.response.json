@@ -5,7 +5,7 @@
         "Vary": "Accept, Origin",
         "Allow": "GET, POST, HEAD, OPTIONS",
         "X-Frame-Options": "DENY",
-        "Content-Length": "244",
+        "Content-Length": "278",
         "X-Content-Type-Options": "nosniff",
         "Referrer-Policy": "same-origin"
     },
@@ -16,7 +16,8 @@
             "first_name": "Allen",
             "last_name": "Kim",
             "email": "m005@mailinator.com",
-            "is_superuser": false
+            "is_superuser": false,
+            "is_staff": false
         },
         {
             "id": 1,
@@ -24,7 +25,8 @@
             "first_name": "Victoria",
             "last_name": "King",
             "email": "m000@mailinator.com",
-            "is_superuser": true
+            "is_superuser": true,
+            "is_staff": false
         }
     ],
     "content_type": "application/json"
